@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checador SIMAR — Control de Asistencia</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-card: #1e293b;
+      --bg-input: #0f172a;
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --success: #10b981;
+      --error: #ef4444;
+      --warning: #f59e0b;
+      --border: #334155;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #090d16 0%, #0f172a 50%, #132238 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .header-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #38bdf8;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .clock-box {
+      text-align: right;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+    }
+
+    .clock-time {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .clock-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .config-toggle {
+      align-self: flex-start;
+      background: transparent;
+      border: none;
+      color: #38bdf8;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .config-panel {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .config-panel.open {
+      display: flex;
+    }
+
+    .form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .pill-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pill-btn {
+      padding: 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .pill-btn.active-entrada {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--success);
+      color: #6ee7b7;
+    }
+
+    .pill-btn.active-salida {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--warning);
+      color: #fcd34d;
+    }
+
+    .submit-btn {
+      margin-top: 4px;
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-box {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .status-box.show {
+      display: block;
+    }
+
+    .status-box.success {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--success);
+      color: #a7f3d0;
+    }
+
+    .status-box.error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--error);
+      color: #fecaca;
+    }
+
+    .status-box.info {
+      background: rgba(14, 165, 233, 0.15);
+      border: 1px solid var(--accent);
+      color: #bae6fd;
+    }
+
+    .history-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .history-card h2 {
+      font-size: 0.98rem;
+      margin-bottom: 10px;
+      color: #e2e8f0;
+    }
+
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .history-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .history-empty {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 480px) {
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
+      .top-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .clock-box {
+        width: 100%;
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- Encabezado y reloj -->
+    <section class="header-card">
+      <div class="top-bar">
+        <div class="brand">
+          <h1>Checador SIMAR</h1>
+          <p>Registro de asistencia · Lunes a Viernes</p>
+        </div>
+        <div class="clock-box">
+          <div class="clock-time" id="liveClock">--:--:--</div>
+          <div class="clock-date" id="liveDate">--/--/----</div>
+        </div>
+      </div>
+
+      <button type="button" class="config-toggle" id="toggleConfigBtn">
+        Configurar URL de Google Apps Script
+      </button>
+
+      <div class="config-panel" id="configPanel">
+        <label for="scriptUrlInput">URL de implementación (Web App /exec)</label>
+        <input
+          type="url"
+          id="scriptUrlInput"
+          placeholder="https://script.google.com/macros/s/AKfycbxR-43Rv8X01ExABcf8Kixc26hiOn8xj6npuA8HOLyt48mlrtbW6kR0s7Xbwgu0X2NDJA/exec"
+        />
+        <small style="color: var(--text-muted); font-size: 0.78rem;">
+          Se guarda automáticamente en tu navegador (localStorage).
+        </small>
+      </div>
+    </section>
+
+    <!-- Formulario de registro -->
+    <form class="form-card" id="checadorForm">
+      <div class="field">
+        <label for="empleadoSelect">Colaborador</label>
+        <select id="empleadoSelect" required>
+          <option value="">Selecciona un colaborador...</option>
+        </select>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="celularInput">Celular</label>
+          <input type="tel" id="celularInput" placeholder="10 dígitos" required />
+        </div>
+        <div class="field">
+          <label for="pinInput">PIN (opcional)</label>
+          <input
+            type="password"
+            id="pinInput"
+            inputmode="numeric"
+            maxlength="6"
+            placeholder="••••"
+          />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="fechaInput">Fecha</label>
+          <input type="text" id="fechaInput" placeholder="4/12/2026" required />
+        </div>
+        <div class="field">
+          <label for="horaInput">Hora</label>
+          <input type="text" id="horaInput" placeholder="09:00:00" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Movimiento</label>
+        <div class="pill-group">
+          <button type="button" class="pill-btn active-entrada" data-mov="Entrada" id="btnEntrada">
+            Entrada
+          </button>
+          <button type="button" class="pill-btn" data-mov="Salida" id="btnSalida">
+            Salida
+          </button>
+        </div>
+        <input type="hidden" id="movimientoInput" value="Entrada" />
+      </div>
+
+      <div class="field">
+        <label for="jornadaSelect">Jornada</label>
+        <select id="jornadaSelect" required>
+          <option value="Matutina" selected>Matutina</option>
+          <option value="Vespertina">Vespertina</option>
+          <option value="Completa">Completa</option>
+        </select>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">
+        Registrar asistencia
+      </button>
+
+      <div class="status-box" id="statusBox" role="alert"></div>
+    </form>
+
+    <!-- Historial local de la sesión -->
+    <section class="history-card">
+      <h2>Registros enviados en esta sesión</h2>
+      <ul class="history-list" id="historyList">
+        <li class="history-empty">Aún no se han enviado registros en esta sesión.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    // 1. Pega aquí tu URL de implementación de Google Apps Script (.../exec)
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxR-43Rv8X01ExABcf8Kixc26hiOn8xj6npuA8HOLyt48mlrtbW6kR0s7Xbwgu0X2NDJA/exec";
+    const STORAGE_URL_KEY = "simar_checador_script_url";
+
+    // Catálogo base de empleados (coincide con la pestaña Empleados)
+    const EMPLEADOS = [
+      { nombre: "VILLASEÑOR OCON NESTOR XICHEL", celular: "7774457303" },
+      { nombre: "MENDEZ TERAN JOSE AURELIO", celular: "7772580155" },
+      { nombre: "OCON GUTIERREZ IVAN MANUEL", celular: "3129439132" },
+      { nombre: "ORSINI ZEGADA LUIS FERNANDO", celular: "5637020505" }
+    ];
+
+    const liveClockEl = document.getElementById("liveClock");
+    const liveDateEl = document.getElementById("liveDate");
+    const toggleConfigBtn = document.getElementById("toggleConfigBtn");
+    const configPanel = document.getElementById("configPanel");
+    const scriptUrlInput = document.getElementById("scriptUrlInput");
+    const empleadoSelect = document.getElementById("empleadoSelect");
+    const celularInput = document.getElementById("celularInput");
+    const pinInput = document.getElementById("pinInput");
+    const fechaInput = document.getElementById("fechaInput");
+    const horaInput = document.getElementById("horaInput");
+    const movimientoInput = document.getElementById("movimientoInput");
+    const btnEntrada = document.getElementById("btnEntrada");
+    const btnSalida = document.getElementById("btnSalida");
+    const form = document.getElementById("checadorForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusBox = document.getElementById("statusBox");
+    const historyList = document.getElementById("historyList");
+
+    // Inicializar URL desde localStorage o constante
+    const savedUrl = localStorage.getItem(STORAGE_URL_KEY);
+    scriptUrlInput.value = savedUrl || (DEFAULT_SCRIPT_URL.startsWith("http") ? DEFAULT_SCRIPT_URL : "");
+
+    scriptUrlInput.addEventListener("input", () => {
+      localStorage.setItem(STORAGE_URL_KEY, scriptUrlInput.value.trim());
+    });
+
+    toggleConfigBtn.addEventListener("click", () => {
+      configPanel.classList.toggle("open");
+    });
+
+    // Poblar selector de empleados
+    EMPLEADOS.forEach((emp) => {
+      const opt = document.createElement("option");
+      opt.value = emp.nombre;
+      opt.textContent = emp.nombre;
+      opt.dataset.celular = emp.celular;
+      empleadoSelect.appendChild(opt);
+    });
+
+    empleadoSelect.addEventListener("change", () => {
+      const selected = empleadoSelect.options[empleadoSelect.selectedIndex];
+      if (selected && selected.dataset.celular) {
+        celularInput.value = selected.dataset.celular;
+      }
+    });
+
+    // Formateo de fecha (d/m/yyyy) y hora (HH:MM:SS)
+    function formatearFecha(date) {
+      const d = date.getDate();
+      const m = date.getMonth() + 1;
+      const y = date.getFullYear();
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatearHora(date) {
+      const hh = String(date.getHours()).padStart(2, "0");
+      const mm = String(date.getMinutes()).padStart(2, "0");
+      const ss = String(date.getSeconds()).padStart(2, "0");
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function actualizarRelojYCampos() {
+      const ahora = new Date();
+      const horaStr = formatearHora(ahora);
+      const fechaStr = formatearFecha(ahora);
+
+      liveClockEl.textContent = horaStr;
+      liveDateEl.textContent = ahora.toLocaleDateString("es-MX", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+
+      if (!fechaInput.dataset.manual) fechaInput.value = fechaStr;
+      if (!horaInput.dataset.manual) horaInput.value = horaStr;
+    }
+
+    fechaInput.addEventListener("input", () => { fechaInput.dataset.manual = "true"; });
+    horaInput.addEventListener("input", () => { horaInput.dataset.manual = "true"; });
+
+    actualizarRelojYCampos();
+    setInterval(actualizarRelojYCampos, 1000);
+
+    // Botones de movimiento (Entrada / Salida)
+    function seleccionarMovimiento(mov) {
+      movimientoInput.value = mov;
+      btnEntrada.className = "pill-btn" + (mov === "Entrada" ? " active-entrada" : "");
+      btnSalida.className = "pill-btn" + (mov === "Salida" ? " active-salida" : "");
+    }
+
+    btnEntrada.addEventListener("click", () => seleccionarMovimiento("Entrada"));
+    btnSalida.addEventListener("click", () => seleccionarMovimiento("Salida"));
+
+    function mostrarEstado(tipo, mensaje) {
+      statusBox.className = `status-box show ${tipo}`;
+      statusBox.textContent = mensaje;
+    }
+
+    function agregarHistorial(payload) {
+      const emptyEl = historyList.querySelector(".history-empty");
+      if (emptyEl) emptyEl.remove();
+
+      const li = document.createElement("li");
+      li.className = "history-item";
+      li.innerHTML = `
+        <div>
+          <strong>${payload.Nombre}</strong><br />
+          <span style="color: var(--text-muted);">${payload.Fecha} · ${payload.Hora} · ${payload.Jornada}</span>
+        </div>
+        <span style="font-weight: 700; color: ${payload.Movimiento === "Entrada" ? "#6ee7b7" : "#fcd34d"};">
+          ${payload.Movimiento}
+        </span>
+      `;
+      historyList.prepend(li);
+    }
+
+    // Envío del formulario al Google Apps Script
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const url = scriptUrlInput.value.trim();
+      if (!url || !url.startsWith("https://script.google.com/")) {
+        configPanel.classList.add("open");
+        mostrarEstado("error", "Configura primero una URL válida de implementación de Google Apps Script (.../exec).");
+        return;
+      }
+
+      const payload = {
+        Nombre: empleadoSelect.value.trim(),
+        Celular: celularInput.value.trim(),
+        Fecha: fechaInput.value.trim(),
+        Hora: horaInput.value.trim(),
+        Movimiento: movimientoInput.value,
+        Jornada: jornadaSelect.value
+      };
+
+      if (pinInput.value.trim()) {
+        payload.Pin = pinInput.value.trim();
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Enviando registro...";
+      mostrarEstado("info", "Enviando datos a Google Sheets...");
+
+      try {
+        // text/plain evita preflight CORS en Apps Script manteniendo e.postData.contents accesible
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (result.ok) {
+          mostrarEstado("success", `✓ ${result.mensaje || "Registro guardado correctamente"} (${payload.Movimiento} - ${payload.Hora}).`);
+          agregarHistorial(payload);
+          pinInput.value = "";
+          fechaInput.dataset.manual = "";
+          horaInput.dataset.manual = "";
+          actualizarRelojYCampos();
+        } else {
+          mostrarEstado("error", `Error del servidor: ${result.error || "No se pudo guardar el registro."}`);
+        }
+      } catch (err) {
+        mostrarEstado("error", `Error de conexión: ${err.message}. Verifica que el script esté publicado como "Cualquier persona".`);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Registrar asistencia";
+      }
+    });
+  </script>
+</body>
+</html>
